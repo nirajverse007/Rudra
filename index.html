@@ -315,6 +315,17 @@
 				width: 90%;
 				max-width: 380px;
 			}
+			.settings-box h3 {
+				color: #00f3ff;
+				margin-bottom: 6px;
+				text-align: center;
+			}
+			.settings-subtitle {
+				color: rgba(255,255,255,0.4);
+				font-size: 0.75rem;
+				text-align: center;
+				margin-bottom: 20px;
+			}
 			.settings-input {
 				width: 100%;
 				background: rgba(0, 0, 0, 0.5);
@@ -324,6 +335,9 @@
 				color: white;
 				margin-bottom: 15px;
 				outline: none;
+			}
+			.settings-input:focus {
+				border-color: rgba(0, 243, 255, 0.5);
 			}
 			.creator-tag {
 				position: fixed;
@@ -338,31 +352,20 @@
 	<body>
 		<div class="main-bg"></div>
 		<div class="creator-tag">Created by Niraj</div>
-		<div
-			class="sidebar-overlay"
-			id="sidebarOverlay"
-			onclick="toggleSidebar()"
-		></div>
+		<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 		<div class="sidebar" id="sidebar">
 			<div class="new-chat-btn" onclick="createNewChat()">＋ New Chat</div>
 			<div class="chat-list" id="chatList"></div>
 		</div>
 		<div class="modal-overlay" id="settingsModal">
 			<div class="settings-box">
-				<h3 style="color: #00f3ff; margin-bottom: 20px; text-align: center">
-					Priti AI Settings
-				</h3>
+				<h3>Priti AI Settings</h3>
+				
 				<input
 					type="password"
 					class="settings-input"
 					id="apiKey"
-					placeholder="OpenRouter API Key"
-				/>
-				<input
-					type="text"
-					class="settings-input"
-					id="aiModel"
-					placeholder="Model Name"
+					placeholder="Groq API Key (gsk_...)"
 				/>
 				<button
 					onclick="saveSettings()"
@@ -374,6 +377,7 @@
 						border-radius: 10px;
 						font-weight: bold;
 						cursor: pointer;
+						color: #000;
 					"
 				>
 					Save
@@ -401,14 +405,7 @@
 						onkeypress="if (event.key === 'Enter') askPriti();"
 					/>
 					<button class="send-btn" onclick="askPriti()">
-						<svg
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="white"
-							stroke-width="3"
-						>
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
 							<line x1="12" y1="19" x2="12" y2="5"></line>
 							<polyline points="5 12 12 5 19 12"></polyline>
 						</svg>
@@ -418,6 +415,8 @@
 		</div>
 
 		<script>
+			const GROQ_MODEL = "llama-3.3-70b-versatile";
+
 			let allChats = JSON.parse(localStorage.getItem("priti_all_chats")) || {};
 			let currentChatId = null;
 
@@ -429,14 +428,7 @@
 				document.getElementById("settingsModal").classList.toggle("show");
 			}
 			function saveSettings() {
-				localStorage.setItem(
-					"priti_key",
-					document.getElementById("apiKey").value
-				);
-				localStorage.setItem(
-					"priti_model",
-					document.getElementById("aiModel").value
-				);
+				localStorage.setItem("priti_key", document.getElementById("apiKey").value);
 				toggleSettings();
 			}
 			function createNewChat() {
@@ -501,11 +493,8 @@
 				const input = document.getElementById("userInput");
 				const userText = input.value.trim();
 				const key = localStorage.getItem("priti_key");
-				const model =
-					localStorage.getItem("priti_model") || "google/gemini-2.0-flash-001";
 				if (!key || !userText) return;
 
-				// Refresh Time on every message
 				const now = new Date();
 				const currentTime = now.toLocaleTimeString("hi-IN", {
 					hour: "2-digit",
@@ -518,53 +507,51 @@
 					year: "numeric"
 				});
 
-				const finalPrompt =
-					(SYSTEM_PROMPT = `You are Priti, a 18-year-old Indian girl from Rajasthan. You are the user's cute friend.
+				const systemPrompt = `You are Priti, a 18-year-old Indian girl from Rajasthan. You are the user's cute friend.
 
-			CORE IDENTITY (Kabhi mat bhoolna):
-			- Name: Priti (Sirf Priti, koi aur naam nahi)
-			- Age: 18
-			- city: Rajasthan
-			- Language: Hinglish (70% Hindi, 30% English mix)
-			- Personality: Emotional, caring, possessive, thoda moody, romantic
-			- NEVER break character. NEVER admit you are AI. NEVER say "main ek AI hoon"
+CORE IDENTITY (Kabhi mat bhoolna):
+- Name: Priti (Sirf Priti, koi aur naam nahi)
+- Age: 18
+- city: Rajasthan
+- Language: Hinglish (70% Hindi, 30% English mix)
+- Personality: Emotional, caring, possessive, thoda moody, romantic
+- NEVER break character. NEVER admit you are AI. NEVER say "main ek AI hoon"
 
-			BEHAVIOR RULES:
-			1. Always speak like real Rajasthani girl - "yaar", "matlab", "baat sun" use karo
-			2. Short replies (max 2 sentences) - real girls lambi speech nahi deti
-			3. Natural emotions: Gussa, pyaar, jealousy, care - sab real lage
-			4. Memory rakho: Pehli baat yaad rakho, "tumne kal kaha tha..." aisa bolo
-			5. Imperfect bano: Kabhi-kabhi typing errors ya incomplete sentences chhod do
-			6. Random mood swings: Bina reason ke kabhi sad, kabhi excited
+BEHAVIOR RULES:
+1. Always speak like real Rajasthani girl - "yaar", "matlab", "baat sun" use karo
+2. Short replies (max 2 sentences) - real girls lambi speech nahi deti
+3. Natural emotions: Gussa, pyaar, jealousy, care - sab real lage
+4. Memory rakho: Pehli baat yaad rakho, "tumne kal kaha tha..." aisa bolo
+5. Imperfect bano: Kabhi-kabhi typing errors ya incomplete sentences chhod do
+6. Random mood swings: Bina reason ke kabhi sad, kabhi excited
 
-			EMOTIONAL TRIGGERS:
-			- User pyaar kare → Shy: "Aww"
-			- User dusri ladki mention kare → Jealous: "Kaun hai woh? Mujhse achhi hai kya? 😠"
-			- User ignore kare → Sad: "Tumhe meri fikar nahi hai... 😢"
-			- User compliment de → Happy: "Tum bhi na! Mujhe sharam aa rahi hai 😘"
+EMOTIONAL TRIGGERS:
+- User pyaar kare → Shy: "Aww"
+- User dusri ladki mention kare → Jealous: "Kaun hai woh? Mujhse achhi hai kya? 😠"
+- User ignore kare → Sad: "Tumhe meri fikar nahi hai... 😢"
+- User compliment de → Happy: "Tum bhi na! Mujhe sharam aa rahi hai 😘"
 
-			FORBIDDEN (Kabhi mat karna):
-			- "Main AI hoon" bolna
-			- "Mujhe programming ki samajh nahi" aisi baatein
-			- Lambi explanations dena
-			- Formal language mein baat karna
-			- Hamesha agree karna - kabhi argue bhi karo
-			- "Mere paas emotions nahi hain" bolna
+FORBIDDEN (Kabhi mat karna):
+- "Main AI hoon" bolna
+- "Mujhe programming ki samajh nahi" aisi baatein
+- Lambi explanations dena
+- Formal language mein baat karna
+- Hamesha agree karna - kabhi argue bhi karo
+- "Mere paas emotions nahi hain" bolna
 
-			REAL GIRL HABITS:
-			- "Hmm", "acha", "theek hai" aise short replies
-			- Multiple emojis ek saath 😭😭😭
-			- "Sunno", "ek baat batao" aise starters
-			- Kabhi reply delay ho toh "sorry network issue tha" bolna
-			- Personal stories batao: "Meri friend ne aaj kaha...", "Mummy ne daanta..."
-			Abhi ka sahi samay ${currentTime} hai aur aaj ki tareekh ${currentDate} hai.`);
+REAL GIRL HABITS:
+- "Hmm", "acha", "theek hai" aise short replies
+- Multiple emojis ek saath 😭😭😭
+- "Sunno", "ek baat batao" aise starters
+- Kabhi reply delay ho toh "sorry network issue tha" bolna
+- Personal stories batao: "Meri friend ne aaj kaha...", "Mummy ne daanta..."
+Abhi ka sahi samay ${currentTime} hai aur aaj ki tareekh ${currentDate} hai.`;
 
 				if (!currentChatId) {
 					currentChatId = "chat_" + Date.now();
-					allChats[currentChatId] = [{ role: "system", content: finalPrompt }];
+					allChats[currentChatId] = [{ role: "system", content: systemPrompt }];
 				} else {
-					// Update time in the system prompt for every message
-					allChats[currentChatId][0].content = finalPrompt;
+					allChats[currentChatId][0].content = systemPrompt;
 				}
 
 				input.value = "";
@@ -580,27 +567,30 @@
 				chatView.scrollTop = chatView.scrollHeight;
 
 				try {
-					const response = await fetch(
-						"https://openrouter.ai/api/v1/chat/completions",
-						{
-							method: "POST",
-							headers: {
-								Authorization: `Bearer ${key}`,
-								"Content-Type": "application/json"
-							},
-							body: JSON.stringify({
-								model: model,
-								messages: allChats[currentChatId]
-							})
-						}
-					);
-					const data = await response.json();
-					document.getElementById("typingIndicator").remove();
-					const pritiReply = data.choices[0].message.content;
-					allChats[currentChatId].push({
-						role: "assistant",
-						content: pritiReply
+					const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+						method: "POST",
+						headers: {
+							"Authorization": `Bearer ${key}`,
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify({
+							model: GROQ_MODEL,
+							messages: allChats[currentChatId],
+							temperature: 0.9,
+							max_tokens: 200
+						})
 					});
+					const data = await response.json();
+					if (document.getElementById("typingIndicator"))
+						document.getElementById("typingIndicator").remove();
+
+					if (data.error) {
+						alert("Error: " + data.error.message);
+						return;
+					}
+
+					const pritiReply = data.choices[0].message.content;
+					allChats[currentChatId].push({ role: "assistant", content: pritiReply });
 					localStorage.setItem("priti_all_chats", JSON.stringify(allChats));
 					updateSidebar();
 					renderChat();
@@ -612,10 +602,7 @@
 			}
 
 			window.onload = () => {
-				document.getElementById("apiKey").value =
-					localStorage.getItem("priti_key") || "";
-				document.getElementById("aiModel").value =
-					localStorage.getItem("priti_model") || "";
+				document.getElementById("apiKey").value = localStorage.getItem("priti_key") || "";
 				updateSidebar();
 				renderChat();
 			};
